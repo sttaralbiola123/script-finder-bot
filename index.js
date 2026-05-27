@@ -14,20 +14,20 @@ const CLIENT_ID = process.env.CLIENT_ID;
 const commands = [
   new SlashCommandBuilder()
     .setName('find')
-    .setDescription('🔍 Search for a Roblox script')
+    .setDescription('🔍 Maghanap ng Roblox script')
     .addStringOption(opt =>
-      opt.setName('game').setDescription('Game name, Roblox link, or Game ID').setRequired(true))
+      opt.setName('game').setDescription('Game name, Roblox link, o Game ID').setRequired(true))
     .addStringOption(opt =>
-      opt.setName('site').setDescription('Where do you want to search?').setRequired(true)
+      opt.setName('site').setDescription('Saan ka maghahanap?').setRequired(true)
         .addChoices(
           { name: '📜 ScriptBlox', value: 'scriptblox' },
           { name: '📋 Pastebin', value: 'pastebin' },
           { name: '🌐 RawScript', value: 'rawscript' },
           { name: '🔎 All Sites', value: 'all' },
         )),
-  new SlashCommandBuilder().setName('hotscripts').setDescription('🔥 Most popular scripts right now'),
-  new SlashCommandBuilder().setName('newscripts').setDescription('🆕 Latest uploaded scripts'),
-  new SlashCommandBuilder().setName('botinfo').setDescription('ℹ️ Info about this bot'),
+  new SlashCommandBuilder().setName('hotscripts').setDescription('🔥 Pinaka-popular na scripts ngayon'),
+  new SlashCommandBuilder().setName('newscripts').setDescription('🆕 Pinakabagong scripts'),
+  new SlashCommandBuilder().setName('botinfo').setDescription('ℹ️ Info tungkol sa bot'),
 ].map(c => c.toJSON());
 
 const rest = new REST({ version: '10' }).setToken(TOKEN);
@@ -70,7 +70,7 @@ async function searchPastebin(query) {
       title: '⚠️ Pastebin API Key Missing',
       url: 'https://pastebin.com/doc_scraping_api',
       views: 0, game: 'N/A', source: 'Pastebin', emoji: '📋', color: 0x02ABE7,
-      note: 'Set PASTEBIN_API_KEY in your Render environment variables.',
+      note: 'Set PASTEBIN_API_KEY sa Render environment variables.',
     }];
   }
   try {
@@ -162,7 +162,7 @@ function buildResultsEmbed(results, query, page = 0, perPage = 3) {
 function buildHotEmbed(results) {
   const embed = new EmbedBuilder()
     .setColor(0xFF4500).setTitle('╔══ 🔥 HOTTEST SCRIPTS RIGHT NOW ══╗')
-    .setDescription('> The most popular Roblox scripts right now!\n\u200B')
+    .setDescription('> Pinaka-popular na Roblox scripts ngayon!\n\u200B')
     .setFooter({ text: 'Script Finder Bot • ScriptBlox Top Scripts' }).setTimestamp();
   results.forEach((r, i) => {
     embed.addFields({
@@ -177,7 +177,7 @@ function buildHotEmbed(results) {
 function buildNewEmbed(results) {
   const embed = new EmbedBuilder()
     .setColor(0x00FF88).setTitle('╔══ 🆕 LATEST SCRIPTS ══╗')
-    .setDescription('> The newest uploaded Roblox scripts!\n\u200B')
+    .setDescription('> Pinakabagong na-upload na Roblox scripts!\n\u200B')
     .setFooter({ text: 'Script Finder Bot • ScriptBlox New Scripts' }).setTimestamp();
   results.forEach((r, i) => {
     embed.addFields({
@@ -190,15 +190,15 @@ function buildNewEmbed(results) {
 }
 
 function buildNoResultsEmbed(query, site) {
-  return new EmbedBuilder().setColor(0xFF0000).setTitle('❌ No Scripts Found')
+  return new EmbedBuilder().setColor(0xFF0000).setTitle('❌ Walang Nakitang Script')
     .setDescription(
       `> 🎮 **Query:** \`${query}\`\n> 🌐 **Site:** \`${site}\`\n\n` +
-      `**Tips:**\n• Try a different keyword\n• Use the exact game name\n` +
-      `• Try the \`All Sites\` option\n• Paste the Roblox game link`
+      `**Tips:**\n• Subukan ang ibang keyword\n• Gamitin ang exact game name\n` +
+      `• I-try ang \`All Sites\` option\n• I-paste ang Roblox game link`
     ).setFooter({ text: 'Script Finder Bot' }).setTimestamp();
 }
 
-function buildErrorEmbed(msg = 'Something went wrong!') {
+function buildErrorEmbed(msg = 'May nangyaring error!') {
   return new EmbedBuilder().setColor(0xFF0000).setTitle('⚠️ Error')
     .setDescription(`> ${msg}`).setFooter({ text: 'Script Finder Bot' }).setTimestamp();
 }
@@ -206,7 +206,7 @@ function buildErrorEmbed(msg = 'Something went wrong!') {
 function buildInfoEmbed(client) {
   return new EmbedBuilder().setColor(0x5865F2).setTitle('╔══ 🤖 SCRIPT FINDER BOT ══╗')
     .setThumbnail(client.user.displayAvatarURL())
-    .setDescription('> The most advanced Roblox Script Finder bot on Discord!\n\u200B')
+    .setDescription('> Ang pinaka-advanced na Roblox Script Finder bot sa Discord!\n\u200B')
     .addFields(
       { name: '📜 Supported Sites', value: '`ScriptBlox` • `Pastebin` • `RawScript`', inline: false },
       { name: '⚡ Commands', value: '`/find` • `/hotscripts` • `/newscripts` • `/botinfo`', inline: false },
@@ -281,7 +281,7 @@ client.on(Events.InteractionCreate, async interaction => {
 
       } catch (err) {
         console.error(err);
-        await interaction.editReply({ embeds: [buildErrorEmbed('Something went wrong while searching!')] });
+        await interaction.editReply({ embeds: [buildErrorEmbed('May nangyaring error sa paghahanap!')] });
       }
     }
 
@@ -289,7 +289,7 @@ client.on(Events.InteractionCreate, async interaction => {
       await interaction.deferReply();
       const results = await getScriptBloxHot();
       await interaction.editReply({
-        embeds: [results.length ? buildHotEmbed(results) : buildErrorEmbed('Failed to load hot scripts!')]
+        embeds: [results.length ? buildHotEmbed(results) : buildErrorEmbed('Hindi ma-load ang hot scripts!')]
       });
     }
 
@@ -297,7 +297,7 @@ client.on(Events.InteractionCreate, async interaction => {
       await interaction.deferReply();
       const results = await getScriptBloxNew();
       await interaction.editReply({
-        embeds: [results.length ? buildNewEmbed(results) : buildErrorEmbed('Failed to load new scripts!')]
+        embeds: [results.length ? buildNewEmbed(results) : buildErrorEmbed('Hindi ma-load ang new scripts!')]
       });
     }
 
@@ -312,7 +312,7 @@ client.on(Events.InteractionCreate, async interaction => {
     const session = activeSearches.get(userId);
 
     if (!session) return interaction.reply({
-      embeds: [buildErrorEmbed('Session expired! Please use `/find` again.')], ephemeral: true
+      embeds: [buildErrorEmbed('Session expired! Gamitin ulit ang `/find` command.')], ephemeral: true
     });
 
     const { results, query, perPage } = session;
@@ -321,7 +321,7 @@ client.on(Events.InteractionCreate, async interaction => {
     const id = interaction.customId;
 
     if (id === 'refresh_search') {
-      // re-render current page
+      // do nothing, just re-render
     } else if (id.includes('_first')) page = 0;
     else if (id.includes('_prev')) page = Math.max(0, page - 1);
     else if (id.includes('_next')) page = Math.min(totalPages - 1, page + 1);
@@ -347,3 +347,4 @@ http.createServer((req, res) => { res.writeHead(200); res.end('Bot is alive! �
   .listen(process.env.PORT || 3000, () => console.log(`🌐 Keep-alive running on port ${process.env.PORT || 3000}`));
 
 client.login(TOKEN);
+              
